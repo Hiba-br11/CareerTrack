@@ -1,10 +1,10 @@
 // Values match the Prisma enums on the server; labels are what the user sees.
 export const STATUS_LABELS = {
-  TO_APPLY: '? postuler',
-  APPLIED: 'Postul?e',
-  INTERVIEW: 'Entretien planifi?',
-  ACCEPTED: 'Accept?e',
-  REJECTED: 'Refus?e',
+  TO_APPLY: 'À postuler',
+  APPLIED: 'Postulée',
+  INTERVIEW: 'Entretien planifié',
+  ACCEPTED: 'Acceptée',
+  REJECTED: 'Refusée',
 }
 
 // Full class names on purpose: Tailwind only keeps classes it can find as plain strings
@@ -18,15 +18,15 @@ export const STATUS_STYLES = {
 
 export const TYPE_LABELS = {
   PFE: 'PFE',
-  SUMMER_INTERNSHIP: "stage d'?t?",
+  SUMMER_INTERNSHIP: "stage d'été",
   EMPLOYMENT: 'emploi',
 }
 
 export const SORT_LABELS = {
-  date_desc: 'Date (plus r?centes)',
+  date_desc: 'Date (plus récentes)',
   date_asc: 'Date (plus anciennes)',
-  company_asc: 'Entreprise (A ? Z)',
-  company_desc: 'Entreprise (Z ? A)',
+  company_asc: 'Entreprise (A → Z)',
+  company_desc: 'Entreprise (Z → A)',
 }
 
 // Starting values of the application form
