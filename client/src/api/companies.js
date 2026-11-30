@@ -1,8 +1,18 @@
-import { api } from './client.js'
+﻿import { api } from './client.js'
 
-// Contract with Eya: GET /api/companies returns the logged-in user's companies,
-// either as an array or as { data: [...] }, each with at least { id, name }.
 export async function listCompanies(signal) {
   const res = await api.get('/companies', { signal })
   return Array.isArray(res) ? res : (res?.data ?? [])
+}
+
+export async function createCompany(body) {
+  return api.post('/companies', body)
+}
+
+export async function updateCompany(id, body) {
+  return api.patch(`/companies/${id}`, body)
+}
+
+export async function deleteCompany(id) {
+  return api.delete(`/companies/${id}`)
 }
