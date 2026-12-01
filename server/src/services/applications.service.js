@@ -59,12 +59,25 @@ export async function getApplication(userId, id) {
     where: { id, userId },
     include: {
       company: true,
-      history: { orderBy: { changedAt: 'asc' } }, // timeline of the detail page
+      history: { orderBy: { changedAt: 'asc' } },
+      documents: {
+        select: {
+          id: true,
+          applicationId: true,
+          fileName: true,
+          fileType: true,
+          mimeType: true,
+          sizeBytes: true,
+          uploadedAt: true,
+        },
+      },
     },
   });
+
   // 404 (not 403): do not reveal that this id exists for someone else
   if (!application) throw new HttpError(404, 'Candidature introuvable');
-  return { ...application, documents: [] };
+
+  return application;
 }
 
 export async function createApplication(userId, data) {

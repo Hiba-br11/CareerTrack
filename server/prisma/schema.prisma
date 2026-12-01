@@ -7,6 +7,97 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model User {
+  id             Int           @id @default(autoincrement())
+  firstName      String        @map("first_name")
+  lastName       String        @map("last_name")
+  email          String        @unique
+  passwordHash   String        @map("password_hash")
+  specialty      String?
+  educationLevel String?       @map("education_level")
+  role           Role          @default(USER)
+  isActive       Boolean       @default(true) @map("is_active")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+  applications   Application[]
+  companies      Company[]
+  documents      Document[]
+
+  @@map("users")
+}
+
+model Company {
+  id           Int           @id @default(autoincrement())
+  userId       Int           @map("user_id")
+  name         String
+  sector       String?
+  website      String?
+  address      String?
+  contactEmail String?       @map("contact_email")
+  phone        String?
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  applications Application[]
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("companies")
+}
+
+model Application {
+  id              Int                  @id @default(autoincrement())
+  userId          Int                  @map("user_id")
+  companyId       Int                  @map("company_id")
+  jobTitle        String               @map("job_title")
+  applicationType ApplicationType      @map("application_type")
+  applicationDate DateTime             @map("application_date") @db.Date
+  status          ApplicationStatus    @default(TO_APPLY)
+  offerUrl        String?              @map("offer_url")
+  description     String?
+  notes           String?
+  followUpDate    DateTime?            @map("follow_up_date") @db.Date
+  createdAt       DateTime             @default(now()) @map("created_at")
+  updatedAt       DateTime             @updatedAt @map("updated_at")
+  history         ApplicationHistory[]
+  company         Company              @relation(fields: [companyId], references: [id])
+  user            User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documents       Document[]
+
+  @@index([userId, status])
+  @@index([userId, applicationDate])
+  @@map("applications")
+}
+
+model ApplicationHistory {
+  id            Int                @id @default(autoincrement())
+  applicationId Int                @map("application_id")
+  oldStatus     ApplicationStatus? @map("old_status")
+  newStatus     ApplicationStatus  @map("new_status")
+  changedAt     DateTime           @default(now()) @map("changed_at")
+  application   Application        @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+  @@map("application_history")
+}
+
+model Document {
+  id            Int          @id @default(autoincrement())
+  userId        Int          @map("user_id")
+  applicationId Int?         @map("application_id")
+  fileName      String       @map("file_name")
+  fileType      String       @map("file_type")
+  mimeType      String       @map("mime_type")
+  sizeBytes     Int          @map("size_bytes")
+  storageKey    String       @unique @map("storage_key")
+  uploadedAt    DateTime     @default(now()) @map("uploaded_at")
+  application   Application? @relation(fields: [applicationId], references: [id])
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([applicationId])
+  @@map("documents")
+}
+
 enum Role {
   USER
   ADMIN
@@ -19,85 +110,9 @@ enum ApplicationType {
 }
 
 enum ApplicationStatus {
-  TO_APPLY   // À postuler
-  APPLIED    // Postulée
-  INTERVIEW  // Entretien planifié
-  ACCEPTED   // Acceptée
-  REJECTED   // Refusée
-}
-
-model User {
-  id             Int       @id @default(autoincrement())
-  firstName      String    @map("first_name")
-  lastName       String    @map("last_name")
-  email          String    @unique
-  passwordHash   String    @map("password_hash")
-  specialty      String?
-  educationLevel String?   @map("education_level")
-  role           Role      @default(USER)
-  isActive       Boolean   @default(true) @map("is_active")
-  createdAt      DateTime  @default(now()) @map("created_at")
-  updatedAt      DateTime  @updatedAt @map("updated_at")
-
-  companies      Company[]
-  applications   Application[]
-
-  @@map("users")
-}
-
-model Company {
-  id           Int       @id @default(autoincrement())
-  userId       Int       @map("user_id")
-  name         String
-  sector       String?
-  website      String?
-  address      String?
-  contactEmail String?   @map("contact_email")
-  phone        String?
-  createdAt    DateTime  @default(now()) @map("created_at")
-  updatedAt    DateTime  @updatedAt @map("updated_at")
-
-  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  applications Application[]
-
-  @@index([userId])
-  @@map("companies")
-}
-
-model Application {
-  id              Int               @id @default(autoincrement())
-  userId          Int               @map("user_id")
-  companyId       Int               @map("company_id")
-  jobTitle        String            @map("job_title")
-  applicationType ApplicationType   @map("application_type")
-  applicationDate DateTime          @map("application_date") @db.Date
-  status          ApplicationStatus @default(TO_APPLY)
-  offerUrl        String?           @map("offer_url")
-  description     String?           @db.Text
-  notes           String?           @db.Text
-  followUpDate    DateTime?         @map("follow_up_date") @db.Date
-  createdAt       DateTime          @default(now()) @map("created_at")
-  updatedAt       DateTime          @updatedAt @map("updated_at")
-
-  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  // Restrict: a company that still has applications cannot be deleted
-  company         Company           @relation(fields: [companyId], references: [id], onDelete: Restrict)
-  history         ApplicationHistory[]
-
-  @@index([userId, status])
-  @@index([userId, applicationDate])
-  @@map("applications")
-}
-
-model ApplicationHistory {
-  id            Int                @id @default(autoincrement())
-  applicationId Int                @map("application_id")
-  oldStatus     ApplicationStatus? @map("old_status")  // null = first entry (creation)
-  newStatus     ApplicationStatus  @map("new_status")
-  changedAt     DateTime           @default(now()) @map("changed_at")
-
-  application   Application        @relation(fields: [applicationId], references: [id], onDelete: Cascade)
-
-  @@index([applicationId])
-  @@map("application_history")
+  TO_APPLY
+  APPLIED
+  INTERVIEW
+  ACCEPTED
+  REJECTED
 }

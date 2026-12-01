@@ -3,24 +3,34 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "test": "node --test",
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "seed": "node prisma/seed.js",
+    "test": "node --test",
     "test:unit": "node --test tests/applications.validator.test.js",
     "test:api": "node --test tests/applications.api.test.js",
     "seed:demo": "node prisma/seed-demo.js"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "nodemon": "^3.1.14",
     "prisma": "^6.19.3"
+  },
+  "allowScripts": {
+    "@prisma/client@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "prisma@6.19.3": true,
+    "bcrypt@6.0.0": true
   }
 }

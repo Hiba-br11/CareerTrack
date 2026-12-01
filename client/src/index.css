@@ -1,12 +1,18 @@
+
 @import "tailwindcss";
 
 :root {
   color-scheme: light;
 }
 
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   min-width: 320px;
+  min-height: 100vh;
   background: #f8fafc;
   color: #0f172a;
   font-family: system-ui, "Segoe UI", Roboto, sans-serif;
